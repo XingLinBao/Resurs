@@ -717,7 +717,6 @@
       const panel = document.getElementById(tab.dataset.target);
       // Відео вантажимо лише в розкритих блоках
       $$('details[open]', panel).forEach(loadVideos);
-      if (location.hash !== '#' + tab.dataset.target) history.replaceState(null, '', '#' + tab.dataset.target);
     };
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => activate(t));
@@ -732,6 +731,11 @@
     $$('.acc2').forEach(d => d.addEventListener('toggle', () => { if (d.open) loadVideos(d); }));
     const fromHash = tabs.find(t => '#' + t.dataset.target === location.hash);
     activate(fromHash || tabs[0]);
+    // Без автоматичної прокрутки до блоку з текстом: прибираємо #якір з адреси й повертаємо сторінку нагору
+    if (location.hash) {
+      history.replaceState(null, '', location.pathname + location.search);
+      scrollTo(0, 0);
+    }
   }
 
   /* ---------- Старт ---------- */
