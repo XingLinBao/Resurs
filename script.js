@@ -16,7 +16,7 @@
     { key: 'imagination',   href: 'imagination.html',    title: 'Imagination — Уява',              kw: 'уява творчість мистецтво хобі', group: 'basic', icon: 'star', short: 'Уява' },
     { key: 'cognition',     href: 'cognition.html',      title: 'Cognition — Розум і пізнання',    kw: 'розум пізнання знання навчання', group: 'basic', icon: 'brain', short: 'Розум і пізнання' },
     { key: 'publications',  href: 'publications.html',   title: 'Публікації',                      kw: 'статті поради матеріали конференції' },
-    { key: 'contacts',      href: 'contacts.html',       title: 'Контакти',                        kw: 'телефон пошта адреса зв’язок' }
+    { key: 'authors',       href: 'authors.html',        title: 'Про авторів',                     kw: 'автори команда контакти пошта телефон зв’язок' }
   ];
 
   /* ---------- Іконки (stroke, viewBox 24) ---------- */
@@ -55,7 +55,7 @@
     imagination:   ['images/imagination.jpg', PX(3922244)],
     cognition:     ['images/cognition.jpg'],
     publications:  ['images/publications.jpg', PX(32426695)],
-    contacts:      ['images/contacts.jpg', PX(32426694)]
+    authors:       ['images/contacts.jpg', PX(32426694)]
   };
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -93,7 +93,7 @@
             <div class="sub">${sub}</div>
           </div>
           <a class="navlink ${isActive('publications') ? 'is-active' : ''}" href="publications.html">Публікації</a>
-          <a class="navlink ${isActive('contacts') ? 'is-active' : ''}" href="contacts.html">Контакти</a>
+          <a class="navlink ${isActive('authors') ? 'is-active' : ''}" href="authors.html">Про авторів</a>
         </nav>
         <div class="topbar__actions">
           <button class="icon-btn" type="button" data-action="search" aria-label="Пошук" aria-expanded="false">
@@ -128,7 +128,7 @@
         <h3>Шість сфер BASIC Ph</h3>
         <nav>${PAGES.filter(p => p.group === 'basic').map(link).join('')}</nav>
         <h3>Ще</h3>
-        <nav>${PAGES.filter(p => ['publications', 'contacts'].includes(p.key)).map(link).join('')}</nav>
+        <nav>${PAGES.filter(p => ['publications', 'authors'].includes(p.key)).map(link).join('')}</nav>
       </aside>`;
 
     document.body.prepend(drawer);
@@ -758,7 +758,7 @@
         </div>
         <nav aria-label="Навігація в футері">
           <h2>Сайт</h2>
-          ${PAGES.filter(p => ['home', 'basic', 'publications', 'contacts'].includes(p.key)).map(link).join('')}
+          ${PAGES.filter(p => ['home', 'basic', 'publications', 'authors'].includes(p.key)).map(link).join('')}
         </nav>
         <nav aria-label="Шість сфер BASIC Ph">
           <h2>Шість сфер BASIC Ph</h2>
