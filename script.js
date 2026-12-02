@@ -713,7 +713,13 @@
         const p = document.getElementById(t.dataset.target);
         if (p) { p.hidden = !on; p.classList.toggle('is-active', on); }
       });
-      if (focus) tab.focus();
+      if (focus) tab.focus({ preventScroll: true });
+      // На мобільних вкладки — горизонтальна стрічка: показуємо активну вкладку посередині
+      const list = tab.parentElement;
+      if (list && list.scrollWidth > list.clientWidth) {
+        const left = list.scrollLeft + tab.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - tab.offsetWidth) / 2;
+        list.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
       const panel = document.getElementById(tab.dataset.target);
       // Відео вантажимо лише в розкритих блоках
       $$('details[open]', panel).forEach(loadVideos);
