@@ -703,8 +703,22 @@
   function initCase() {
     const tabs = $$('.side__item');
     if (!tabs.length) return;
-    const loadVideos = root => $$('iframe[data-src]', root).forEach(f => { f.src = f.dataset.src; f.removeAttribute('data-src'); });
-    const activate = (tab, focus) => {
+    // Відео підвантажуємо після того, як макет стабілізувався: так плеєр одразу отримує повний розмір вікна
+    const loadVideos = root => $$('iframe[data-src]', root).forEach(f => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!f.dataset.src) return;
+        f.src = f.dataset.src;
+        f.removeAttribute('data-src');
+      }));
+    });
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Після перемикання напряму піднімаємо сторінку до заголовка h3 активної панелі
+    const scrollToTitle = panel => {
+      const title = panel && $('.panel__title', panel);
+      if (!title) return;
+      requestAnimationFrame(() => title.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }));
+    };
+    const activate = (tab, focus, scroll) => {
       tabs.forEach(t => {
         const on = t === tab;
         t.classList.toggle('is-active', on);
@@ -723,15 +737,16 @@
       const panel = document.getElementById(tab.dataset.target);
       // Відео вантажимо лише в розкритих блоках
       $$('details[open]', panel).forEach(loadVideos);
+      if (scroll) scrollToTitle(panel);
     };
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => activate(t));
+      t.addEventListener('click', () => activate(t, false, true));
       t.addEventListener('keydown', e => {
         const k = e.key;
         if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(k)) return;
         e.preventDefault();
         const d = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
-        activate(tabs[(i + d + tabs.length) % tabs.length], true);
+        activate(tabs[(i + d + tabs.length) % tabs.length], true, true);
       });
     });
     $$('.acc2').forEach(d => d.addEventListener('toggle', () => { if (d.open) loadVideos(d); }));
@@ -742,6 +757,138 @@
       history.replaceState(null, '', location.pathname + location.search);
       scrollTo(0, 0);
     }
+  }
+
+  /* ---------- Physiology: чек-лист «Тілесний мінімум» і міні-тест на саморефлексію ---------- */
+  function initFocusTools() {
+    initBodyChecklist();
+    initSelfTest();
+  }
+
+  function initBodyChecklist() {
+    const list = $('#body-minimum');
+    if (!list) return;
+    const status = $('#body-minimum-status');
+    const boxes = $$('input[type="checkbox"]', list);
+    const KEY = 'resurs-body-minimum';
+    const today = new Date().toISOString().slice(0, 10);
+    const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return d && d.day === today ? d.done : []; } catch (e) { return []; } };
+    const write = done => { try { localStorage.setItem(KEY, JSON.stringify({ day: today, done })); } catch (e) { /* сховище недоступне — працюємо без збереження */ } };
+    const update = () => {
+      const n = boxes.filter(b => b.checked).length;
+      status.classList.toggle('is-done', n >= 3);
+      status.textContent = n === 0
+        ? 'Відмічайте пункти протягом дня — вони збережуться в цьому браузері до кінця доби.'
+        : n < 3 ? `Відмічено ${n} з 5. Кожна галочка — це вже турбота про себе.`
+        : n < 5 ? `Відмічено ${n} з 5 — це вже вагома турбота про себе!`
+        : 'Усі 5 з 5 — чудовий тілесний мінімум на сьогодні. Не забудьте й про відпочинок.';
+    };
+    const done = read();
+    boxes.forEach(b => { b.checked = done.includes(b.value); });
+    update();
+    list.addEventListener('change', () => { write(boxes.filter(b => b.checked).map(b => b.value)); update(); });
+  }
+
+  function initSelfTest() {
+    const root = $('#selftest');
+    if (!root) return;
+    const steps = $$('.selftest__q', root);
+    const nextBtn = $('[data-act="next"]', root);
+    const backBtn = $('[data-act="back"]', root);
+    const nav = $('.selftest__nav', root);
+    const bar = $('.selftest__bar', root);
+    const barFill = $('i', bar);
+    const stepName = $('#selftest-stepname', root);
+    const result = $('#selftest-result', root);
+    const summary = $('#selftest-summary', root);
+    const goBtn = $('[data-act="go"]', result);
+    const copied = $('#selftest-copied', root);
+    let cur = 0;
+    let planText = '';
+
+    const picked = i => $('input:checked', steps[i]);
+    const show = i => {
+      cur = i;
+      steps.forEach((s, k) => { s.hidden = k !== i; });
+      const chosen = picked(i);
+      $$('.selftest__hint', steps[i]).forEach(h => { h.hidden = !chosen; });
+      nextBtn.disabled = !chosen;
+      nextBtn.textContent = i === steps.length - 1 ? 'Показати підказку' : 'Далі';
+      backBtn.hidden = i === 0;
+      stepName.textContent = `Крок ${i + 1} з ${steps.length}`;
+      bar.setAttribute('aria-valuenow', i + 1);
+      barFill.style.width = ((i + 1) / steps.length * 100) + '%';
+    };
+
+    steps.forEach((s, i) => s.addEventListener('change', () => {
+      $('.selftest__hint', s).hidden = false;
+      if (i === cur) nextBtn.disabled = false;
+    }));
+
+    const finish = () => {
+      const a = steps.map((_, i) => picked(i));
+      const l = a.map(x => x.dataset.label);
+      const own = a.map(x => x.dataset.own === '1');
+      const parts = [
+        own[0] ? 'Ваш перший сигнал втоми — той, про який ви вирішили подумати наодинці. Це теж чесна відповідь: спробуйте сьогодні просто помічати, де саме тіло подає знак.'
+               : `Ваш перший сигнал втоми — ${l[0]}. Помітити його вчасно — уже половина справи: дайте цій зоні 30 секунд уваги ще до того, як втома стане критичною.`,
+        own[1] ? 'Власну «швидку кнопку» ви ще обираєте — і це нормально. Спостерігайте, що саме повертає вам бадьорість.'
+               : `Ваша «швидка кнопка» — ${l[1]}. Тримайте її під рукою на випадок перевантаження між парами, лекціями чи задачами.`,
+        own[2] ? 'Маленький крок на сьогодні ви оберете самі — достатньо одного реалістичного.'
+               : `Ваш крок на сьогодні — ${l[2]}. Маленька регулярність працює надійніше за ідеальні обіцянки.`
+      ];
+      const go = a[0].dataset.go;
+      const goName = a[0].dataset.goname;
+      const start = go ? `З чого почати: загляньте в напрям «${goName}».` : 'З чого почати: поверніться до чек-листа «Тілесний мінімум на день» і відмітьте перший пункт.';
+      summary.innerHTML = parts.map(t => `<p>${t}</p>`).join('') + `<p><strong>${start}</strong></p>`;
+      planText = ['Моя тілесна підказка на сьогодні', '', ...parts, '', start, '', 'Тіло підказує — ми вчимося чути. (Ресурс поруч · Physiology)'].join('\n');
+      if (go) { goBtn.hidden = false; goBtn.dataset.go = go; goBtn.textContent = `Перейти до напряму «${goName}»`; } else { goBtn.hidden = true; }
+      steps.forEach(s => { s.hidden = true; });
+      nav.hidden = true;
+      stepName.textContent = 'Готово';
+      barFill.style.width = '100%';
+      bar.setAttribute('aria-valuenow', steps.length);
+      copied.textContent = '';
+      result.hidden = false;
+      result.focus({ preventScroll: true });
+    };
+
+    nextBtn.addEventListener('click', () => { if (cur < steps.length - 1) show(cur + 1); else finish(); });
+    backBtn.addEventListener('click', () => { if (cur > 0) show(cur - 1); });
+
+    const restart = () => {
+      $$('input', root).forEach(i => { i.checked = false; });
+      result.hidden = true;
+      nav.hidden = false;
+      show(0);
+      $('.selftest__lead', root).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    };
+
+    goBtn.addEventListener('click', () => {
+      const tab = $(`.side__item[data-target="${goBtn.dataset.go}"]`);
+      if (tab) tab.click();
+    });
+    $('[data-act="checklist"]', result).addEventListener('click', () => {
+      const list = $('#body-minimum');
+      if (!list) return;
+      const acc = list.closest('details');
+      if (acc) acc.open = true;
+      list.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    });
+    $('[data-act="restart"]', result).addEventListener('click', restart);
+    $('[data-act="copy"]', result).addEventListener('click', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(planText); ok = true; } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = planText; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+        document.body.append(ta); ta.select();
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        ta.remove();
+      }
+      copied.textContent = ok ? 'Скопійовано — можна вставити в нотатки.' : 'Не вдалося скопіювати. Виділіть текст підказки вручну.';
+    });
+
+    show(0);
   }
 
   /* ---------- Старт ---------- */
@@ -851,6 +998,7 @@
     initBlocks();
     initAbout();
     initCase();
+    initFocusTools();
     if (pageKey === 'home') {
       const apps = $$('.appear');
       if ('IntersectionObserver' in window) {
