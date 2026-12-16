@@ -1037,7 +1037,7 @@
       <li><button class="vcard" type="button" data-i="${i}" aria-pressed="false" aria-label="Цінність: ${v.name}">
         <span class="vcard__inner">
           <span class="vcard__face vcard__front"><img src="${D}${v.img}" alt="${v.name}" loading="lazy" width="540" height="720"></span>
-          <span class="vcard__face vcard__back"><img src="${D}${v.img}" alt="" aria-hidden="true" loading="lazy"></span>
+          <span class="vcard__face vcard__back"></span>
         </span>
       </button></li>`).join('');
 
@@ -1095,7 +1095,7 @@
         setTimeout(() => {
           card.classList.remove('is-flipped');
           card.setAttribute('aria-pressed', 'false');
-        }, reduce ? 300 : 1400);
+        }, reduce ? 200 : 700);
       }
     });
     $$('[data-close]', modal).forEach(el => el.addEventListener('click', closeModal));
