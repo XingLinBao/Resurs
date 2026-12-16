@@ -981,6 +981,129 @@
     });
   }
 
+
+  /* ---------- Belief & Values: картки цінностей ---------- */
+  function initValues() {
+    const grid = $('#values-grid');
+    if (!grid) return;
+    const D = 'images/values/';
+    const sec = (title, text) => `<h4>${title}</h4><p>${text}</p>`;
+    const VALUES = [
+      { name: 'Справедливість', img: '01-spravedlyvist.jpg', body:
+        `<p>Справедливість тримає внутрішній баланс між «я можу» і «я маю», допомагає не зраджувати власним принципам і зберігати чесність перед собою навіть тоді, коли зовнішні обставини тиснуть або плутають орієнтири. Це точка рівноваги, яка не дає скотитися ні в жорстку самокритику, ні в безпринципність.</p>
+         ${sec('Чому це ресурс?', 'Коли людина спирається на справедливість, витрачається менше сил на приховану образу, відчуття несправедливості та внутрішній конфлікт. З’являється ясність: що в цій ситуації справді залежить від мене, де мої межі, а де — межі іншої людини.')}
+         <h4>Як і в чому проявляється?</h4>
+         <ul>
+           <li><strong>У ставленні до себе:</strong> у готовності визнати власну помилку без приниження себе та водночас не брати на себе чужу провину чи надмірний тягар.</li>
+           <li><strong>У стосунках і команді:</strong> у чесній розмові, повазі до меж і прав іншого, у здатності почути різні позиції, не знецінюючи ні себе, ні співрозмовника.</li>
+           <li><strong>У навчанні та справах:</strong> у прозорих домовленостях, відповідальному виконанні взятого на себе й умінні діяти по совісті навіть у дрібницях.</li>
+         </ul>
+         <p class="vmodal__q"><strong>Запитання:</strong> де цього тижня мені важливо відстояти чесність і рівновагу — у навчанні, справах чи стосунках?</p>
+         <p class="vmodal__step"><strong>Маленький крок:</strong> подивитися на складну ситуацію спокійно й не вимагати від себе неможливого.</p>` },
+      { name: 'Пізнання', img: '02-piznannia.jpg', body:
+        `<p>Пізнання тримає внутрішню відкритість до життя та допомагає не застигати в жорстких шаблонах або тривожних припущеннях. Коли замість «я маю все знати й встигнути» з’являється «мені цікаво розібратися», людина повертає собі роль дослідника, а не вічного екзаменованого.</p>
+         ${sec('Чому це ресурс?', 'Цікавість м’яко переключає увагу з напруги та рутини на нові сенси й ідеї, даючи розуму ковток свіжого повітря. Навіть невелике відкриття здатне підняти внутрішній тонус, зняти відчуття тупика й допомогти побачити знайомі речі під іншим кутом.')}
+         <h4>Як і в чому проявляється?</h4>
+         <ul>
+           <li><strong>У ставленні до себе:</strong> у дозволі не знати одразу все, у спокійному запитуванні «а що стоїть за цією емоцією чи ситуацією?» та в умінні вчитися у власному ритмі.</li>
+           <li><strong>У стосунках і спілкуванні:</strong> у щирому інтересі до досвіду іншої людини, у вмінні слухати не щоб заперечити чи оцінити, а щоб зрозуміти.</li>
+           <li><strong>У навчанні, творчості та справах:</strong> у допитливості до деталей, спробах поєднати різні ідеї, прочитати сторінку книги, подивитися на задачу інакше або перевірити гіпотезу на практиці.</li>
+         </ul>
+         <p class="vmodal__q"><strong>Запитання:</strong> що нового чи цікавого я можу відкрити для себе цього тижня без відчуття «треба встигнути все»?</p>
+         <p class="vmodal__step"><strong>Маленький крок:</strong> обрати одну тему, запитання чи ідею й дослідити її з цікавістю.</p>` },
+      { name: 'Підтримка', img: '03-pidtrymka.jpg', body:
+        `<p>Підтримка нагадує, що сила не в тому, щоб витримувати все наодинці, а в живій взаємності. Вона тримає баланс між «я можу бути поруч для іншого» і «я маю право спертися, коли мені непросто», не дозволяючи замикатися в ізоляції чи виснажувати себе роллю рятівника.</p>
+         ${sec('Чому це ресурс?', 'Теплий контакт і відчуття, що ти не сам у своїй історії, помітно знижують рівень внутрішньої напруги. Навіть короткий знак уваги — надіслане або отримане повідомлення, вчасна розмова чи прохання про допомогу — повертає відчуття зв’язку, безпеки й емоційного тепла.')}
+         <h4>Як і в чому проявляється?</h4>
+         <ul>
+           <li><strong>У ставленні до себе:</strong> у вмінні помітити власну втому, не знецінювати свої переживання й дозволити собі звернутися по допомогу без почуття провини.</li>
+           <li><strong>У стосунках і спілкуванні:</strong> у щирому «як ти?» без поспіху, в умінні вислухати без порад, якщо людині просто потрібна присутність поруч, а також у вдячності за турботу про себе.</li>
+           <li><strong>У навчанні, команді та справах:</strong> у взаємовиручці, готовності підставити плече колезі чи одногрупнику й здатності розподіляти навантаження разом, замість тягнути все самотужки.</li>
+         </ul>
+         <p class="vmodal__q"><strong>Запитання:</strong> кому я можу бути опорою цього тижня і хто може підтримати мене?</p>
+         <p class="vmodal__step"><strong>Маленький крок:</strong> написати тепле повідомлення близькій людині або вчасно попросити про допомогу.</p>` },
+      { name: 'Спокій', img: '04-spokii.jpg' },
+      { name: 'Гідність', img: '05-hidnist.jpg' },
+      { name: 'Відповідальність', img: '06-vidpovidalnist.jpg' },
+      { name: 'Турбота', img: '07-turbota.jpg' },
+      { name: 'Свобода', img: '08-svoboda.jpg' },
+      { name: 'Розвиток', img: '09-rozvytok.jpg' },
+      { name: 'Людяність', img: '10-liudianist.jpg' },
+      { name: 'Віра', img: '11-vira.jpg' },
+      { name: 'Надійність', img: '12-nadiinist.jpg' }
+    ];
+
+    grid.innerHTML = VALUES.map((v, i) => `
+      <li><button class="vcard" type="button" data-i="${i}" aria-pressed="false" aria-label="Цінність: ${v.name}">
+        <span class="vcard__inner">
+          <span class="vcard__face vcard__front"><img src="${D}${v.img}" alt="${v.name}" loading="lazy" width="540" height="720"></span>
+          <span class="vcard__face vcard__back">${svg('lotus')}<strong>${v.name}</strong>${v.body ? '' : '<small>Текст з’явиться згодом</small>'}</span>
+        </span>
+      </button></li>`).join('');
+
+    const modal = document.createElement('div');
+    modal.className = 'modal vmodal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="modal__overlay" data-close></div>
+      <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="vmodal-title">
+        <div class="modal__head">
+          <h2 class="modal__title" id="vmodal-title"></h2>
+          <button class="icon-btn" type="button" data-close aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="modal__body vmodal__body"></div>
+      </div>`;
+    document.body.append(modal);
+    const title = $('#vmodal-title', modal), body = $('.vmodal__body', modal), closeBtn = $('.icon-btn', modal);
+    let current = null, timer = 0;
+    const FLIP_MS = reduce ? 50 : 650;
+
+    function openModal(card, v) {
+      title.textContent = v.name;
+      body.innerHTML = v.body;
+      body.scrollTop = 0;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      closeBtn.focus({ preventScroll: true });
+    }
+    function closeModal() {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (current) {
+        current.classList.remove('is-flipped');
+        current.setAttribute('aria-pressed', 'false');
+        current.focus({ preventScroll: true });
+        current = null;
+      }
+    }
+
+    grid.addEventListener('click', e => {
+      const card = e.target.closest('.vcard');
+      if (!card) return;
+      const v = VALUES[+card.dataset.i];
+      clearTimeout(timer);
+      if (card.classList.contains('is-flipped') && !v.body) {
+        card.classList.remove('is-flipped');
+        card.setAttribute('aria-pressed', 'false');
+        return;
+      }
+      card.classList.add('is-flipped');
+      card.setAttribute('aria-pressed', 'true');
+      if (v.body) {
+        current = card;
+        timer = setTimeout(() => openModal(card, v), FLIP_MS);
+      }
+    });
+    $$('[data-close]', modal).forEach(el => el.addEventListener('click', closeModal));
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+      else if (e.key === 'Tab' && modal.classList.contains('open')) { e.preventDefault(); closeBtn.focus(); }
+    });
+  }
+
   function init() {
     buildHeader();
     buildFooter();
@@ -1009,6 +1132,7 @@
       } else apps.forEach(el => el.classList.add('in'));
     }
     if (pageKey === 'basic') { initStressTest(); initWheel(); }
+    if (pageKey === 'belief') initValues();
 
     // Поява елементів
     const items = $$('.reveal');
