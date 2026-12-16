@@ -1037,7 +1037,7 @@
       <li><button class="vcard" type="button" data-i="${i}" aria-pressed="false" aria-label="Цінність: ${v.name}">
         <span class="vcard__inner">
           <span class="vcard__face vcard__front"><img src="${D}${v.img}" alt="${v.name}" loading="lazy" width="540" height="720"></span>
-          <span class="vcard__face vcard__back">${svg('lotus')}<strong>${v.name}</strong>${v.body ? '' : '<small>Текст з’явиться згодом</small>'}</span>
+          <span class="vcard__face vcard__back"><img src="${D}${v.img}" alt="" aria-hidden="true" loading="lazy"></span>
         </span>
       </button></li>`).join('');
 
@@ -1085,16 +1085,17 @@
       if (!card) return;
       const v = VALUES[+card.dataset.i];
       clearTimeout(timer);
-      if (card.classList.contains('is-flipped') && !v.body) {
-        card.classList.remove('is-flipped');
-        card.setAttribute('aria-pressed', 'false');
-        return;
-      }
+      if (card.classList.contains('is-flipped')) return;
       card.classList.add('is-flipped');
       card.setAttribute('aria-pressed', 'true');
       if (v.body) {
         current = card;
         timer = setTimeout(() => openModal(card, v), FLIP_MS);
+      } else {
+        setTimeout(() => {
+          card.classList.remove('is-flipped');
+          card.setAttribute('aria-pressed', 'false');
+        }, reduce ? 300 : 1400);
       }
     });
     $$('[data-close]', modal).forEach(el => el.addEventListener('click', closeModal));
