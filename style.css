@@ -1480,11 +1480,5 @@ body[data-page="basic"] .hero h1 { font-size: clamp(34px, 9vw, 72px); text-wrap:
 .college-photo__frame { position: relative; border-radius: 24px; overflow: hidden; box-shadow: 0 18px 40px rgba(49, 91, 91, .22); border: 6px solid #fffdf8; background: #fffdf8; }
 .college-photo__frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; transition: transform .8s var(--ease); }
 .college-photo:hover .college-photo__frame img { transform: scale(1.04); }
-.college-photo__frame::after { content: ""; position: absolute; inset: 0; border-radius: 18px; background: linear-gradient(180deg, transparent 50%, rgba(31, 61, 61, .62)); pointer-events: none; }
-.college-photo__badge { position: absolute; z-index: 1; right: 14px; top: 14px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 253, 248, .94); color: var(--terra); box-shadow: 0 6px 16px rgba(49, 91, 91, .2); }
-.college-photo__badge svg { width: 26px; height: 26px; }
-.college-photo__cap { position: absolute; z-index: 1; left: 18px; right: 0; bottom: 18px; padding: 14px 18px; display: grid; gap: 2px; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
-.college-photo__cap strong { font-family: var(--ff-serif); font-size: 1.15rem; font-weight: 700; }
-.college-photo__cap span { font-size: .8rem; line-height: 1.4; opacity: .95; }
-@media (max-width: 560px) { .college-photo { padding: 0 0 12px 12px; } .college-photo__cap { left: 12px; bottom: 12px; padding: 12px 14px; } .college-photo__cap span { font-size: .74rem; } }
+@media (max-width: 560px) { .college-photo { padding: 0 0 12px 12px; } }
 @media (prefers-reduced-motion: reduce) { .college-photo__frame img { transition: none; } }
