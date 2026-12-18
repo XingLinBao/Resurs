@@ -1495,3 +1495,9 @@ body[data-page="basic"] .hero h1 { font-size: clamp(34px, 9vw, 72px); text-wrap:
 .blob-photo__bg--sage { inset: 0 0 0 -4%; width: 74%; height: 100%; background: #CFDCCB; border-radius: 52% 48% 56% 44% / 46% 58% 42% 54%; transform: rotate(-6deg); }
 .blob-photo__bg--sand { right: -3%; bottom: -1%; width: 58%; height: 54%; background: #EBD3C2; border-radius: 46% 54% 40% 60% / 56% 44% 56% 44%; transform: rotate(8deg); opacity: .9; }
 .home-art--photo { display: grid; place-items: center; }
+
+/* Фото коледжу — той самий стиль, інші форми */
+.blob-photo--college { padding: 6% 5% 5% 3%; }
+.blob-photo--college img { clip-path: url(#blob-college); aspect-ratio: 3 / 2; }
+.blob-photo--college .blob-photo__bg--sage { inset: auto; left: -3%; bottom: -2%; width: 62%; height: 62%; background: #CFDCCB; border-radius: 38% 62% 44% 56% / 58% 40% 60% 42%; transform: rotate(10deg); }
+.blob-photo--college .blob-photo__bg--sand { inset: auto; right: -2%; top: -1%; width: 46%; height: 44%; background: #EBD3C2; border-radius: 60% 40% 54% 46% / 42% 58% 42% 58%; transform: rotate(-12deg); opacity: .9; }
