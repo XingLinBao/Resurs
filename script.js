@@ -1267,6 +1267,58 @@
     list.addEventListener('change', update);
   }
 
+  /* ---------- Socialization і Cognition: тести «Так / Частково / Ні» ---------- */
+  function initTriTests() {
+    $$('.tritest').forEach(box => {
+      const form = $('form', box);
+      const result = $('.selftest__result', box);
+      const showBtn = $('[type="submit"]', form);
+      const groups = $$('.selftest__q', form);
+      const tpl = key => { const t = $(`template[data-r="${key}"]`, box); return t ? t.innerHTML : ''; };
+      form.addEventListener('change', () => { showBtn.disabled = !groups.every(g => $('input:checked', g)); });
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (showBtn.disabled) return;
+        const a = groups.map(g => $('input:checked', g).value);
+        const n = v => a.filter(x => x === v).length;
+        const kind = box.dataset.kind;
+        let html = `<p>«Так» — ${n('yes')}, «Частково» — ${n('part')}, «${kind === 'mind' ? 'Ще ні' : 'Ні'}» — ${n('no')}.</p>`;
+        if (kind === 'circle') {
+          // переважає варіант із найбільшою кількістю; за рівності — обережніший
+          html += tpl(['no', 'part', 'yes'].sort((x, y) => n(y) - n(x))[0]);
+        } else if (kind === 'balance') {
+          if (n('yes') >= 3) html += tpl('yes');
+          else {
+            // запитання 1–3 — про ізоляцію, 4–5 — про виснаження
+            const gap = list => list.reduce((s, v) => s + (v === 'no' ? 1 : v === 'part' ? .5 : 0), 0) / list.length;
+            const iso = gap(a.slice(0, 3));
+            const burn = gap(a.slice(3));
+            if (iso >= burn) html += tpl('isolation');
+            if (burn >= iso) html += tpl('burnout');
+          }
+        } else {
+          const weak = groups.filter((g, i) => a[i] !== 'yes').map(g => $('legend strong', g).textContent.replace(/\.$/, ''));
+          html += weak.length
+            ? `<p>Де можна додати трохи опори або тиші:</p><ul class="pills">${weak.map(w => `<li>${w}</li>`).join('')}</ul><p>«Частково» або «Ще ні» — це не провал, а підказка.</p>`
+            : '<p>Цього тижня ви відповіли «Так» на всі запитання.</p>';
+        }
+        result.innerHTML = `<h4 class="selftest__result-title">Ваш результат</h4>${html}<button class="selftest__btn selftest__btn--link" type="button" data-act="again">Пройти ще раз</button>`;
+        result.hidden = false;
+        form.hidden = true;
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      });
+      form.addEventListener('reset', () => { showBtn.disabled = true; });
+      result.addEventListener('click', e => {
+        if (!e.target.closest('[data-act="again"]')) return;
+        form.reset();
+        form.hidden = false;
+        result.hidden = true;
+        form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      });
+    });
+  }
+
   function init() {
     buildHeader();
     buildFooter();
@@ -1297,6 +1349,7 @@
     if (pageKey === 'basic') { initStressTest(); initWheel(); }
     if (pageKey === 'belief') initValues();
     if (pageKey === 'affect') initAffect();
+    initTriTests();
 
     // Поява елементів
     const items = $$('.reveal');

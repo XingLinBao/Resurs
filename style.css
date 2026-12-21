@@ -1497,3 +1497,26 @@ body[data-page="basic"] .hero h1 { font-size: clamp(34px, 9vw, 72px); text-wrap:
 .blob-photo--college { padding: 0; }
 .blob-photo--college img { clip-path: url(#blob-college); aspect-ratio: 3 / 2; }
 .blob-photo--college 
+/* ---------- Socialization, Imagination, Cognition ---------- */
+.steplist { margin: 0 0 16px; padding-left: 22px; display: grid; gap: 10px; }
+.steplist li::marker { color: var(--accent); font-weight: 800; }
+.steplist ul { margin-top: 6px; }
+.pills ul, .pills .steplist { margin: 8px 0 0; }
+.panel .note p { margin: 0; }
+.tritest .selftest__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tritest .selftest__opt { flex: 1 1 110px; }
+.tbl { margin: 18px 0; }
+.tbl table { width: 100%; border-collapse: collapse; background: rgba(255, 253, 248, .95); border-radius: 18px; overflow: hidden; }
+.tbl th, .tbl td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(49, 91, 91, .12); }
+.tbl thead th { background: var(--mist); }
+@media (max-width: 640px) {
+  .tbl thead { display: none; }
+  .tbl table, .tbl tbody, .tbl tr, .tbl th, .tbl td { display: block; }
+  .tbl th, .tbl td { border: 0; }
+  .tbl tr { border-bottom: 1px solid rgba(49, 91, 91, .2); }
+  .tbl td::before { content: attr(data-l) ": "; font-weight: 700; }
+}
+.infographic-row--blanks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.infographic-row--blanks .infographic { margin: 0; width: 100%; max-width: none; }
+.pills li li { display: list-item; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.pills ul { list-style: disc; margin: 8px 0 0; padding-left: 20px; }
