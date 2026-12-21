@@ -1525,7 +1525,6 @@ body[data-page="basic"] .hero h1 { font-size: clamp(34px, 9vw, 72px); text-wrap:
 .modal--result .modal__body { min-height: 0; }
 .modal--result .selftest__result { margin: 0; }
 
-/* ---------- Головна: фото команди у м’якій формі ---------- */
-.team-blob { position: relative; isolation: isolate; padding: 4%; }
-.team-blob::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #E3E9DD; clip-path: url(#blob-team); transform: rotate(-4deg) scale(1.03); }
+/* ---------- Головна: фото команди у хвилястій формі ---------- */
+.team-blob { filter: drop-shadow(0 14px 24px rgba(49, 91, 91, .14)); }
 .team-blob img { display: block; width: 100%; height: auto; clip-path: url(#blob-team); }
