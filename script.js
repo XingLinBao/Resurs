@@ -719,6 +719,7 @@
       requestAnimationFrame(() => title.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }));
     };
     const activate = (tab, focus, scroll) => {
+      memory.set('tab', tab.dataset.target);
       tabs.forEach(t => {
         const on = t === tab;
         t.classList.toggle('is-active', on);
@@ -751,7 +752,7 @@
     });
     $$('.acc2').forEach(d => d.addEventListener('toggle', () => { if (d.open) loadVideos(d); }));
     const fromHash = tabs.find(t => '#' + t.dataset.target === location.hash);
-    activate(fromHash || tabs[0]);
+    activate(fromHash || tabs.find(t => t.dataset.target === memory.get('tab')) || tabs[0]);
     // Без автоматичної прокрутки до блоку з текстом: прибираємо #якір з адреси й повертаємо сторінку нагору
     if (location.hash) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1364,6 +1365,108 @@
     });
   }
 
+  /* ---------- Пам'ять розгорнутих блоків (до закриття браузера) ---------- */
+  // Cookie без терміну дії живе, доки відкритий браузер. sessionStorage — запасний
+  // варіант для перегляду файлів із комп'ютера, де cookie не працюють.
+  const memory = (() => {
+    const key = 'rp_open_' + pageKey;
+    let state = {};
+    try {
+      const c = document.cookie.split('; ').find(x => x.startsWith(key + '='));
+      const raw = c ? decodeURIComponent(c.slice(key.length + 1)) : sessionStorage.getItem(key);
+      state = JSON.parse(raw) || {};
+    } catch (e) { state = {}; }
+    return {
+      get: name => state[name],
+      set(name, value) {
+        state[name] = value;
+        const raw = JSON.stringify(state);
+        document.cookie = `${key}=${encodeURIComponent(raw)}; path=/; SameSite=Lax`;
+        try { sessionStorage.setItem(key, raw); } catch (e) { /* вистачить cookie */ }
+      }
+    };
+  })();
+
+  function initDetailsMemory() {
+    const list = $$('main details');
+    const saved = memory.get('details') || '';
+    // якщо кількість блоків на сторінці змінилася, старі позначки не застосовуємо
+    if (saved.length === list.length) list.forEach((d, i) => { d.open = saved[i] === '1'; });
+    list.forEach(d => d.addEventListener('toggle', () => memory.set('details', list.map(x => (x.open ? 1 : 0)).join(''))));
+  }
+
+  function initWheelMemory() {
+    const accs = $$('#wheel-list .acc');
+    if (!accs.length) return;
+    const show = n => accs.forEach((a, i) => {
+      a.classList.toggle('open', i === n);
+      $('.acc__head', a).setAttribute('aria-expanded', i === n);
+    });
+    const saved = memory.get('wheel');
+    if (saved !== undefined) show(saved);
+    accs.forEach(a => $('.acc__head', a).addEventListener('click', () => memory.set('wheel', accs.findIndex(x => x.classList.contains('open')))));
+  }
+
+  /* ---------- Збільшення картинок у вікні ---------- */
+  function initLightbox() {
+    const isImage = a => /\.(jpe?g|png|webp|gif|svg)$/i.test(a.getAttribute('href'));
+    const links = $$('main a[href]').filter(isImage);
+    if (!links.length) return;
+    links.forEach(a => {
+      const alt = ($('img', a) || {}).alt || '';
+      a.setAttribute('aria-label', `Збільшити: ${alt}`);
+      a.setAttribute('aria-haspopup', 'dialog');
+    });
+    const modal = document.createElement('div');
+    modal.className = 'modal modal--image';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="modal__overlay" data-close></div>
+      <div class="zoombox" role="dialog" aria-modal="true" aria-label="Збільшене зображення">
+        <button class="icon-btn zoombox__close" type="button" data-close aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <div class="zoombox__view" data-close><button class="zoombox__zoom" type="button"><img alt=""></button></div>
+      </div>`;
+    document.body.append(modal);
+    const view = $('.zoombox__view', modal), zoom = $('.zoombox__zoom', modal), img = $('img', zoom), closeBtn = $('.zoombox__close', modal);
+    let lastFocus = null;
+    const setZoom = on => {
+      modal.classList.toggle('is-zoomed', on);
+      zoom.setAttribute('aria-label', on ? 'Зменшити зображення' : 'Ще збільшити зображення');
+      view.scrollTo(0, 0);
+      if (on) view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
+    };
+    const close = () => {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
+    };
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href]');
+      if (!a || !links.includes(a) || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      lastFocus = a;
+      img.src = a.getAttribute('href');
+      img.alt = ($('img', a) || {}).alt || '';
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      setZoom(false);
+      setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
+    });
+    zoom.addEventListener('click', () => setZoom(!modal.classList.contains('is-zoomed')));
+    // закриваємо лише кліком по хрестику чи тлу, а не по самій картинці
+    $$('[data-close]', modal).forEach(el => el.addEventListener('click', e => {
+      if (el === view && e.target !== view) return;
+      close();
+    }));
+    addEventListener('keydown', e => {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === closeBtn ? zoom : closeBtn).focus(); }
+    });
+  }
+
   function init() {
     buildHeader();
     buildFooter();
@@ -1380,7 +1483,9 @@
     });
     initBlocks();
     initAbout();
+    initDetailsMemory();
     initCase();
+    initLightbox();
     initFocusTools();
     if (pageKey === 'home') {
       const apps = $$('.appear');
@@ -1391,7 +1496,7 @@
         apps.forEach(el => io.observe(el));
       } else apps.forEach(el => el.classList.add('in'));
     }
-    if (pageKey === 'basic') { initStressTest(); initWheel(); }
+    if (pageKey === 'basic') { initStressTest(); initWheel(); initWheelMemory(); }
     if (pageKey === 'belief') initValues();
     if (pageKey === 'affect') initAffect();
     initTriTests();
