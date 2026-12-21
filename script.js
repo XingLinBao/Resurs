@@ -759,6 +759,63 @@
     }
   }
 
+  /* ---------- Результати тестів у модальному вікні ---------- */
+  // Готовий блок результату переноситься у вікно разом з усіма своїми обробниками.
+  function resultModal(result, title) {
+    const modal = document.createElement('div');
+    modal.className = 'modal modal--result';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="modal__overlay" data-close></div>
+      <div class="modal__panel" role="dialog" aria-modal="true">
+        <div class="modal__head">
+          <h2 class="modal__title"></h2>
+          <button class="icon-btn" type="button" data-close aria-label="Закрити результат"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="modal__body panel is-active"></div>
+      </div>`;
+    const dialog = $('.modal__panel', modal);
+    const body = $('.modal__body', modal);
+    $('.modal__title', modal).textContent = title;
+    dialog.setAttribute('aria-label', title);
+    body.append(result);
+    document.body.append(modal);
+    let lastFocus = null;
+    const open = () => {
+      lastFocus = document.activeElement;
+      result.hidden = false;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      body.scrollTop = 0;
+      // вікно стає видимим із наступного кадру, тоді й ставимо фокус
+      setTimeout(() => result.focus({ preventScroll: true }), 50);
+    };
+    const close = () => {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
+    };
+    $$('[data-close]', modal).forEach(el => el.addEventListener('click', close));
+    // кнопки, що ведуть назад на сторінку, спершу закривають вікно
+    body.addEventListener('click', e => {
+      if (e.target.closest('[data-act="again"], [data-act="go"], [data-act="checklist"], [data-act="restart"]')) close();
+    }, true);
+    addEventListener('keydown', e => {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      const f = $$('button:not(:disabled), a[href], summary', dialog).filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === a || document.activeElement === result)) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    return { open, close };
+  }
+
   /* ---------- Physiology: чек-лист «Тілесний мінімум» і міні-тест на саморефлексію ---------- */
   function initFocusTools() {
     initBodyChecklist();
@@ -805,6 +862,7 @@
     const copied = $('#selftest-copied', root);
     let cur = 0;
     let planText = '';
+    const popup = resultModal(result, $('#selftest-title').textContent);
 
     const picked = i => $('input:checked', steps[i]);
     const show = i => {
@@ -843,14 +901,8 @@
       summary.innerHTML = parts.map(t => `<p>${t}</p>`).join('') + `<p><strong>${start}</strong></p>`;
       planText = ['Моя тілесна підказка на сьогодні', '', ...parts, '', start, '', 'Тіло підказує — ми вчимося чути. (Ресурс поруч · Physiology)'].join('\n');
       if (go) { goBtn.hidden = false; goBtn.dataset.go = go; goBtn.textContent = `Перейти до напряму «${goName}»`; } else { goBtn.hidden = true; }
-      steps.forEach(s => { s.hidden = true; });
-      nav.hidden = true;
-      stepName.textContent = 'Готово';
-      barFill.style.width = '100%';
-      bar.setAttribute('aria-valuenow', steps.length);
       copied.textContent = '';
-      result.hidden = false;
-      result.focus({ preventScroll: true });
+      popup.open();
     };
 
     nextBtn.addEventListener('click', () => { if (cur < steps.length - 1) show(cur + 1); else finish(); });
@@ -859,7 +911,6 @@
     const restart = () => {
       $$('input', root).forEach(i => { i.checked = false; });
       result.hidden = true;
-      nav.hidden = false;
       show(0);
       $('.selftest__lead', root).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     };
@@ -1206,6 +1257,7 @@
     const result = $('#emotest-result');
     const showBtn = $('[data-act="show"]', form);
     const groups = $$('.emotest__q', form);
+    const popup = resultModal(result, 'Яка це емоція?');
     const RES = {
       'А': { t: 'Тривога, хвилювання, напруга очікування', s: 'психіка намагається захистити тебе від невідомості або помилки.', h: 'повільний видих (довший за вдих), стопи міцно на підлозі, виписати думки на папір і звузити фокус до одного кроку.' },
       'Б': { t: 'Злість, роздратування, фрустрація', s: 'порушені межі, накопичена втома або незгода з тим, що відбувається.', h: 'безпечно розвантажити тіло (потягнутися, струсити руки, зробити кілька енергійних видихів) і відокремити емоцію від різких слів чи рішень.' },
@@ -1230,10 +1282,7 @@
       const top = Object.keys(score).filter(k => score[k] === max);
       const items = top.map(k => `<div class="emotest__result-item"><h5>Переважає «${k}» → ${RES[k].t}</h5><p><strong>Що це за сигнал:</strong> ${RES[k].s}</p><p><strong>Що може допомогти зараз:</strong> ${RES[k].h}</p></div>`).join('');
       result.innerHTML = `<h4 class="selftest__result-title">Швидка розшифровка</h4>${items}<p class="emotest__note">Якщо відповіді розділилися — наприклад, «Б» і «В» — це теж норма. Часто під роздратуванням ховається звичайна втома, а під тривогою — брак відпочинку.</p><button class="selftest__btn selftest__btn--ghost emotest__again" type="button" data-act="again">Пройти ще раз</button>`;
-      result.hidden = false;
-      form.hidden = true;
-      result.focus({ preventScroll: true });
-      result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      popup.open();
     });
     form.addEventListener('reset', () => {
       setTimeout(() => {
@@ -1244,7 +1293,6 @@
     result.addEventListener('click', e => {
       if (!e.target.closest('[data-act="again"]')) return;
       form.reset();
-      form.hidden = false;
       result.hidden = true;
       result.innerHTML = '';
       form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
@@ -1274,6 +1322,7 @@
       const result = $('.selftest__result', box);
       const showBtn = $('[type="submit"]', form);
       const groups = $$('.selftest__q', form);
+      const popup = resultModal(result, $('h4', box).textContent);
       const tpl = key => { const t = $(`template[data-r="${key}"]`, box); return t ? t.innerHTML : ''; };
       form.addEventListener('change', () => { showBtn.disabled = !groups.every(g => $('input:checked', g)); });
       form.addEventListener('submit', e => {
@@ -1303,16 +1352,12 @@
             : '<p>Цього тижня ви відповіли «Так» на всі запитання.</p>';
         }
         result.innerHTML = `<h4 class="selftest__result-title">Ваш результат</h4>${html}<button class="selftest__btn selftest__btn--link" type="button" data-act="again">Пройти ще раз</button>`;
-        result.hidden = false;
-        form.hidden = true;
-        result.focus({ preventScroll: true });
-        result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+        popup.open();
       });
       form.addEventListener('reset', () => { showBtn.disabled = true; });
       result.addEventListener('click', e => {
         if (!e.target.closest('[data-act="again"]')) return;
         form.reset();
-        form.hidden = false;
         result.hidden = true;
         form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
       });
